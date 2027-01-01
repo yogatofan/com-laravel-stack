@@ -1,6 +1,21 @@
-# Laravel workload benchmark
+# Choosing Laravel Deployments Under Mixed Read–Write Workloads: Service Objectives and Resource Trade-Offs
 
-Local, unpushed release for **Choosing a Laravel stack for mixed reads and writes**. The development repository is intended for https://github.com/yogatofan/com-laravel-stack. This directory contains the workload driver and target applications. To check published results without a server, use the Zenodo replication package instead.
+## Reproduce the paper offline
+
+Extract the companion Zenodo data ZIP. From this checkout, use Python 3.13 and replace the path below with the directory containing inputs.sha256.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r replication/requirements.txt
+python3 replication/reproduce.py /path/to/dataset
+```
+
+The full run writes derived/ in the dataset directory. It checks data hashes, the original source fingerprint, run plans and S7 evidence directly in this checkout. Use --analysis-only after the path to omit reference checks and S6/S7. No cloud deployment is required.
+
+## License
+
+[MIT](LICENSE) covers original benchmark and analysis contributions. Third-party files retain their original terms and notices, including the Laravel application licenses. See docs/UPSTREAM.md. The data archive carries its own terms.
 
 For a campaign start, read docs/CONFIGURATION.md. The working tree covers PHP, Go and Rust, the PostgreSQL fixture, Docker Compose, k6 and cloud scripts.
 
