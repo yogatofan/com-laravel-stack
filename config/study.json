@@ -1,0 +1,68 @@
+{
+  "app_cpus": 2,
+  "app_cpuset": "0,2",
+  "app_memory": "4g",
+  "base_url": "http://10.77.0.10:18080",
+  "baseline_rows": 10000,
+  "baseline_vus": 500,
+  "bind_ip": "10.77.0.10",
+  "client_rss_warn_mib": 12288,
+  "cooldown_seconds": 15,
+  "cpu_topology": "guest_vcpu",
+  "db_connections": 32,
+  "db_cpus": 2,
+  "db_cpuset": "1,3",
+  "db_memory": "4g",
+  "idle_seconds": 15,
+  "interference_read_rps": 500,
+  "interference_write_rps": [
+    0,
+    125,
+    500
+  ],
+  "main_rates": [
+    100,
+    400,
+    800,
+    1600,
+    3200
+  ],
+  "main_rows": 100000,
+  "max_vus_total": 1200,
+  "measurement_seconds": 120,
+  "min_vus_per_endpoint": 16,
+  "php_max_requests": 500,
+  "php_worker_candidates": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "php_workers": 8,
+  "pilot_rates": [
+    100,
+    400,
+    1600,
+    6400,
+    12800
+  ],
+  "pilot_seconds": 25,
+  "pilot_tuning_rates": [
+    100,
+    400
+  ],
+  "pilot_warmup_seconds": 15,
+  "port": 18080,
+  "quiesce_containers": [],
+  "random_seed": 20261223,
+  "remote_dir": "benchmarks/laravel-workload-bench",
+  "repetitions": 12,
+  "slo_failure_fraction": 0.01,
+  "slo_latency_ms": 200,
+  "slo_run_pass_fraction": 0.833333333333333,
+  "slo_timely_fraction": 0.95,
+  "ssh_target": "bench@10.77.0.10",
+  "timeout_seconds": 5,
+  "vu_budget_seconds": 0.15,
+  "warmup_seconds": 60
+}

@@ -1,0 +1,84 @@
+openapi: 3.0.3
+info:
+  title: Laravel Benchmark API
+  version: 1.0.0
+servers:
+  - url: http://homelab:18080
+paths:
+  /api/ping:
+    get:
+      operationId: ping
+      responses:
+        '200':
+          description: Static JSON response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+  /api/users:
+    get:
+      operationId: listLatestUsers
+      description: Returns up to 20 records in descending ID order from the common dataset.
+      responses:
+        '200':
+          description: Recent users
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 20
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      operationId: insertUser
+      description: Inserts exactly one row and returns the committed ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                email:
+                  type: string
+                  maxLength: 150
+      responses:
+        '201':
+          description: Committed row ID
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+        '422':
+          description: Invalid synthetic benchmark input
+components:
+  schemas:
+    User:
+      type: object
+      required: [id, name, email, created_at]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+        created_at:
+          type: string
+          format: date-time

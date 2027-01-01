@@ -1,0 +1,109 @@
+name: laravel-workload-bench
+x-app-env: &app-env
+  APP_NAME: Benchmark
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: "base64:QkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkI="
+  APP_URL: "${BENCH_URL}"
+  SERVER_HOST: "0.0.0.0"
+  SERVER_PORT: "8000"
+  DATABASE_URL: postgresql://bench:bench-local-only@db:5432/bench
+  DB_MAX_CONNECTIONS: "${DB_CONNECTIONS:-32}"
+  SESSION_DRIVER: array
+  CACHE_STORE: array
+  QUEUE_CONNECTION: sync
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: error
+x-app: &app
+  restart: "no"
+  init: true
+  cpus: "${APP_CPUS:-2}"
+  cpuset: "${APP_CPUSET}"
+  mem_limit: "${APP_MEMORY:-4g}"
+  memswap_limit: "${APP_MEMORY:-4g}"
+  ports:
+    - "${BIND_IP:-0.0.0.0}:${BENCH_PORT:-18080}:8000"
+  healthcheck:
+    disable: true
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17.9-bookworm
+    restart: "no"
+    cpus: "${DB_CPUS:-2}"
+    cpuset: "${DB_CPUSET}"
+    mem_limit: "${DB_MEMORY:-4g}"
+    memswap_limit: "${DB_MEMORY:-4g}"
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_PASSWORD: bench-local-only
+      POSTGRES_DB: bench
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - max_connections=128
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - synchronous_commit=on
+      - -c
+      - fsync=on
+      - -c
+      - wal_level=replica
+      - -c
+      - track_io_timing=on
+      - -c
+      - timezone=UTC
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bench -d bench"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    volumes:
+      - bench-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/reset.sql:/benchmark/reset.sql:ro
+  php:
+    <<: *app
+    profiles: ["php"]
+    build: ./apps/php
+    image: laravel-workload-bench/php:local
+    environment:
+      <<: *app-env
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: bench
+      DB_USERNAME: bench
+      DB_PASSWORD: bench-local-only
+      OCTANE_SERVER: frankenphp
+      PHP_WORKERS: "${PHP_WORKERS:-8}"
+      PHP_MAX_REQUESTS: "${PHP_MAX_REQUESTS:-500}"
+  go:
+    <<: *app
+    profiles: ["go"]
+    build: ./apps/go
+    image: laravel-workload-bench/go:local
+    environment:
+      <<: *app-env
+      GOMAXPROCS: "${APP_CPUS:-2}"
+      SESSION_DRIVER: cookie
+      CACHE_STORE: memory
+  rust:
+    <<: *app
+    profiles: ["rust"]
+    build: ./apps/rust
+    image: laravel-workload-bench/rust:local
+    environment:
+      <<: *app-env
+      SESSION_DRIVER: cookie
+      CACHE_STORE: memory
+      DB_CONNECTION: postgres
+      TOKIO_WORKER_THREADS: "${APP_CPUS:-2}"
+volumes:
+  bench-data:

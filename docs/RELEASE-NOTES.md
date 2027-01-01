@@ -1,0 +1,1 @@
+Release: local candidate 1. The main design is in config/study.json. The earlier upstream instructions are retained for provenance. Record the final Git tag, commit and Zenodo DOI here after author approval. Do not publish cloud result folders.
