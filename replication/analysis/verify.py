@@ -182,8 +182,9 @@ def check_checkout():
         code = source(path)
         assert all(token in code for token in tokens + ['INSERT INTO users', 'RETURNING id', 'ORDER BY id DESC']), path
     stats['S7-printed']=len(display)
+    return display
 
-check_checkout()
+s7_rows = check_checkout()
 
 counts=[]
 for r in sorted(series('C'),key=lambda x:int(x['rep'])):
@@ -199,7 +200,7 @@ for r in sorted(series('C'),key=lambda x:int(x['rep'])):
     counts.append(row+['/'.join(failed) or '--'])
 assert len(counts)==12 and counts==rows(ref/'S6-display.csv')
 stats['S6-printed']=len(counts)
-for number,content in [(6,counts),(7,display)]:
+for number,content in [(6,counts),(7,s7_rows)]:
     with (outdir/f'S{number}.csv').open('w',newline='') as dest:
         writer=csv.writer(dest)
         writer.writerow(['run']+[op+'_'+field for op in ('read','write') for field in ('scheduled','started','successful','timely_200','dropped')]+['over_limit'] if number==6 else ['component','work','check'])
